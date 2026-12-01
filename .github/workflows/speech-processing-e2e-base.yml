@@ -67,7 +67,7 @@ jobs:
           node-version: 24
 
       - name: Install safe-chain
-        uses: OpenVidu/actions/install-safe-chain@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/install-safe-chain@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
 
       - name: Checkout OpenVidu/openvidu-agents
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -173,13 +173,13 @@ jobs:
       - name: Setup mediasoup-worker
         if: ${{ inputs.rtc-engine == 'mediasoup' }}
         id: setup-mediasoup-worker
-        uses: OpenVidu/actions/setup-mediasoup-worker@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/setup-mediasoup-worker@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           ref-openvidu-pro-mediasoup: ${{ inputs.ref-openvidu-pro-mediasoup }}
           github-token: ${{ secrets.OPENVIDU_GITHUB_TOKEN }}
 
       - name: Setup OpenVidu Local Deployment
-        uses: OpenVidu/actions/start-openvidu-local-deployment@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/start-openvidu-local-deployment@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           ref-openvidu-local-deployment: ${{ inputs.ref-openvidu-local-deployment || 'development' }}
           pre_startup_commands: "sed -i 's|docker_image: docker.io/openvidu/agent-speech-processing-cloud:main|docker_image: docker.io/openvidu/agent-speech-processing-cloud:${{ inputs.docker-tag-agent-speech-processing || 'main' }}|g' agent-speech-processing.yaml"
@@ -243,4 +243,4 @@ jobs:
 
       - name: Clean up
         if: always()
-        uses: OpenVidu/actions/cleanup@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/cleanup@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28

@@ -145,7 +145,7 @@ jobs:
     steps:
       - name: Start AWS EC2 Runner (agent host)
         id: start-ec2-runner
-        uses: OpenVidu/actions/start-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/start-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           aws-instance-type: ${{ inputs.agent-instance-type }}
           # The GPU AMI needs room for the cuda12 image; the standard AMI ships a
@@ -209,7 +209,7 @@ jobs:
 
       - name: Start AWS EC2 Runner (publishers)
         id: start-ec2-runner
-        uses: OpenVidu/actions/start-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/start-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           aws-instance-type: ${{ inputs.publisher-instance-type }}
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -243,7 +243,7 @@ jobs:
           node-version: 24
 
       - name: Install safe-chain
-        uses: OpenVidu/actions/install-safe-chain@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/install-safe-chain@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
 
       - name: Checkout OpenVidu/openvidu-agents
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -280,7 +280,7 @@ jobs:
       - name: Setup mediasoup-worker
         if: ${{ inputs.rtc-engine == 'mediasoup' }}
         id: setup-mediasoup-worker
-        uses: OpenVidu/actions/setup-mediasoup-worker@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/setup-mediasoup-worker@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           ref-openvidu-pro-mediasoup: ${{ inputs.ref-openvidu-pro-mediasoup }}
           github-token: ${{ secrets.OPENVIDU_GITHUB_TOKEN }}
@@ -293,7 +293,7 @@ jobs:
         run: docker pull docker.io/openvidu/agent-speech-processing-${{ inputs.provider == 'vosk' && 'vosk' || format('sherpa{0}', inputs.accel == 'cuda12' && '-cuda12' || '') }}:${{ inputs.docker-tag-agent-speech-processing || 'main' }}
 
       - name: Setup OpenVidu Local Deployment
-        uses: OpenVidu/actions/start-openvidu-local-deployment@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/start-openvidu-local-deployment@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           ref-openvidu-local-deployment: ${{ inputs.ref-openvidu-local-deployment || 'development' }}
           pre_startup_commands: "sed -i 's|docker_image: docker.io/openvidu/agent-speech-processing-cloud:main|docker_image: docker.io/openvidu/agent-speech-processing-${{ inputs.provider == 'vosk' && 'vosk' || format('sherpa{0}', inputs.accel == 'cuda12' && '-cuda12' || '') }}:${{ inputs.docker-tag-agent-speech-processing || 'main' }}|g' agent-speech-processing.yaml"
@@ -343,7 +343,7 @@ jobs:
 
       - name: Clean up
         if: always()
-        uses: OpenVidu/actions/cleanup@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/cleanup@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
 
   publishers:
     # Polled by the Agent host job by name: keep "Publishers".
@@ -358,7 +358,7 @@ jobs:
           node-version: 24
 
       - name: Install safe-chain
-        uses: OpenVidu/actions/install-safe-chain@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/install-safe-chain@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
 
       - name: Checkout OpenVidu/openvidu-agents
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -439,7 +439,7 @@ jobs:
     if: ${{ always() && needs.start-agent-runner.outputs.ec2-instance-id != '' }}
     steps:
       - name: Stop AWS EC2 Runner
-        uses: OpenVidu/actions/stop-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/stop-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -455,7 +455,7 @@ jobs:
     if: ${{ always() && needs.start-publisher-runner.outputs.ec2-instance-id != '' }}
     steps:
       - name: Stop AWS EC2 Runner
-        uses: OpenVidu/actions/stop-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/stop-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

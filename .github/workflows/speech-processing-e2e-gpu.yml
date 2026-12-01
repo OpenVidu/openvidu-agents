@@ -86,7 +86,7 @@ jobs:
 
       - name: Start AWS EC2 Runner
         id: start-ec2-runner
-        uses: OpenVidu/actions/start-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/start-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         if: ${{ inputs.use-aws }}
         with:
           aws-instance-type: ${{ inputs.aws-instance-type || (inputs.arch == 'arm64' && 'g5g.2xlarge' || 'g4dn.xlarge') }}
@@ -127,7 +127,7 @@ jobs:
     steps:
       - name: Stop AWS EC2 Runner
         id: stop-ec2-runner
-        uses: OpenVidu/actions/stop-aws-runner@000cbf6a8b545a5588f11028f71fe18a54c18579 # v1.0.27
+        uses: OpenVidu/actions/stop-aws-runner@ab83f2051f75bfd39f9c89f397bccbb0ebe8aff1 # v1.0.28
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

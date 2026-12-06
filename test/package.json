@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@livekit/rtc-node": "^1.2.3",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "26.6.11",
     "fast-levenshtein": "^3.0.0",
     "livekit-server-sdk": "^2.20.1",

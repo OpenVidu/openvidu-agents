@@ -1,0 +1,148 @@
+// Dependencies of OpenVidu/openvidu-agents: which ones are updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file, on the main
+// branch. The Renovate and Dependabot apps of GitHub do not read it. Every dependency has one of
+// these types, in `dependencyDashboardCategory`:
+//
+//   1 production    ends inside an artifact that OpenVidu ships: the speech processing images
+//                   built from speech-processing/ (agent-speech-processing-base, -cloud,
+//                   -vosk-base and -vosk). New versions are merged on their own when the tests
+//                   pass
+//   2 manual        new versions are only reported: a person starts the update. Python and
+//                   Vosk (their rules say why)
+//   3 development   everything else: the minimal agent template, the image that compiles
+//                   libvosk, the E2E tests, the workflows and the pre-commit hook. Updated like
+//                   type 1
+//
+// Major versions are only reported, whatever the type. A dependency that matches no rule has
+// no type, and the automation reports it.
+//
+// Not updated here: the images of OpenVidu itself (`main`), which the release sets, and the
+// models that download-models.sh fetches (moved by hand, at the end).
+//
+// The last rule that matches a dependency wins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  "pre-commit": {
+    enabled: true,
+  },
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Vosk from PyPI, installed in the Vosk images next to the bindings of the vosk-api commit",
+      managerFilePatterns: ["/^speech-processing/Dockerfile\\.vosk(-base|-binary)$/"],
+      matchStrings: ["pip install [^\\n]*\\bvosk==(?<currentValue>\\S+)"],
+      depNameTemplate: "vosk",
+      datasourceTemplate: "pypi",
+    },
+  ],
+
+  packageRules: [
+    // --- Type 3 ---------------------------------------------------------------------------
+    {
+      description: "The minimal agent template, the image that compiles libvosk, the E2E tests and the workflows",
+      matchFileNames: [
+        "minimal/**",
+        "speech-processing/Dockerfile.vosk-binary",
+        "test/**",
+        ".github/workflows/**",
+        ".pre-commit-config.yaml",
+      ],
+      dependencyDashboardCategory: "3 development",
+    },
+    {
+      description: "The Dockerfile syntax",
+      matchDepNames: ["docker/dockerfile"],
+      dependencyDashboardCategory: "3 development",
+    },
+    {
+      description: "Our own actions do not wait the days that a new version of others waits",
+      matchDepNames: ["OpenVidu/actions"],
+      minimumReleaseAge: null,
+    },
+
+    // --- Type 1 ---------------------------------------------------------------------------
+    {
+      // The same version in requirements-base.txt, requirements-cloud.txt (with the plugins
+      // of the cloud providers) and the Vosk plugin, so the images move as one.
+      description: "LiveKit Agents, in the speech processing images and in the Vosk plugin",
+      matchFileNames: ["speech-processing/requirements-*.txt", "livekit-plugins-vosk/pyproject.toml"],
+      matchDepNames: ["livekit-agents"],
+      dependencyDashboardCategory: "1 production",
+    },
+    {
+      // Lifted when the livekit-plugins-aws of the livekit-agents in use accepts 0.13 or later:
+      // 1.8.12 imports the client class that 0.13.0 renamed, and 1.9.6 requires <0.13.0.
+      description: "The AWS Transcribe SDK of the cloud image, held below 0.13 by livekit-plugins-aws",
+      matchFileNames: ["speech-processing/requirements-cloud.txt"],
+      matchDepNames: ["aws-sdk-transcribe-streaming"],
+      allowedVersions: "<0.13.0",
+      dependencyDashboardCategory: "1 production",
+    },
+
+    // --- Type 2 ---------------------------------------------------------------------------
+    {
+      // Dockerfile.vosk-base and Dockerfile.vosk-binary copy libvosk into
+      // /opt/venv/lib/python3.13/site-packages: those paths move with a new Python. The minimal
+      // agent template and the unit tests stay on the Python of the images.
+      description: "The Python of the speech processing images, the minimal template and the unit tests: a person moves it",
+      matchFileNames: [
+        "speech-processing/Dockerfile.base",
+        "minimal/Dockerfile",
+        ".github/workflows/speech-processing-unit-tests.yml",
+      ],
+      matchDepNames: ["python"],
+      dependencyDashboardApproval: true,
+      dependencyDashboardCategory: "2 manual",
+    },
+    {
+      // A new vosk comes with a new libvosk: the bindings of the vosk-api commit and the
+      // libvosk of the models release (download-models.sh) move with it.
+      description: "Vosk in the Vosk images and plugin: a person moves it",
+      matchFileNames: [
+        "speech-processing/Dockerfile.vosk-base",
+        "speech-processing/Dockerfile.vosk-binary",
+        "livekit-plugins-vosk/requirements.txt",
+      ],
+      matchDepNames: ["vosk"],
+      dependencyDashboardApproval: true,
+      dependencyDashboardCategory: "2 manual",
+    },
+
+    // --- Not updated here -----------------------------------------------------------------
+    {
+      description: "The vosk-api commit of the Vosk Python bindings, moved with vosk by hand",
+      matchDepNames: ["vosk-api"],
+      enabled: false,
+    },
+    {
+      description: "Minimum versions: the Vosk plugin's vosk, openviduagentutils' requirements and build systems",
+      matchFileNames: ["livekit-plugins-vosk/pyproject.toml", "openviduagentutils/**"],
+      matchDepNames: ["!livekit-agents"],
+      enabled: false,
+    },
+    {
+      description: "Images of OpenVidu itself: the release sets their tags",
+      matchDepNames: ["openvidu/agent-*"],
+      enabled: false,
+    },
+    {
+      description: "Labels of the GitHub runners, changed by hand",
+      matchDepTypes: ["github-runner"],
+      enabled: false,
+    },
+  ],
+
+  // Moved by hand:
+  // - The models of download-models.sh: the release of bundled models and libvosk binaries of
+  //   this repository (MODELS_RELEASE), and the Nemotron models with their SHA-256.
+  //
+  // Nothing to configure: majors are only reported. These are known not to work yet.
+  //
+  //   typescript 7     E2E tests: ts-node 10 needs the TypeScript compiler API, which
+  //                    TypeScript 7 (native) does not ship
+  //   @types/node      E2E tests: a new major is adopted together with the node-version of the
+  //                    E2E workflows
+}

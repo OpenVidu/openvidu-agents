@@ -27,6 +27,7 @@
 # missing falls back to AWS_SECURITY_GROUP_ID. Both instances land in the same
 # subnet (the same subnet-id is used). Nothing is exposed publicly.
 name: Speech Processing agent capacity
+run-name: "[${{ inputs.rtc-engine }}] Speech Processing agent capacity"
 on:
   workflow_dispatch:
     inputs:
@@ -225,7 +226,7 @@ jobs:
   agent-host:
     # The Publishers job polls this job's steps by name: keep "Agent host" and
     # the step "Start the agent deployment" stable.
-    name: Agent host
+    name: Agent host (${{ inputs.rtc-engine }})
     needs: start-agent-runner
     runs-on: ${{ needs.start-agent-runner.outputs.label }}
     timeout-minutes: 150

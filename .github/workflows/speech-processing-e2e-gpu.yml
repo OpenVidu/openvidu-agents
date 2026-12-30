@@ -5,6 +5,7 @@
 # and several users, and kroko with Silero VAD (the only one also running the VAD next to
 # sherpa's CUDA provider).
 name: Speech Processing agent E2E tests (GPU)
+run-name: "[${{ inputs.rtc-engine }}] Speech Processing agent E2E tests (GPU)"
 on:
   workflow_dispatch:
     inputs:
@@ -102,6 +103,7 @@ jobs:
           repository-name: ${{ github.repository }}
 
   test:
+    name: test (${{ inputs.rtc-engine }})
     needs: start-runner
     uses: ./.github/workflows/speech-processing-e2e-base.yml
     secrets: inherit

@@ -1,4 +1,5 @@
 name: Speech Processing agent memory leak E2E tests
+run-name: "[${{ inputs.rtc-engine }}] Speech Processing agent memory leak E2E tests"
 on:
   workflow_dispatch:
     inputs:
@@ -39,6 +40,7 @@ on:
         required: true
 jobs:
   test:
+    name: test (${{ inputs.rtc-engine }})
     uses: ./.github/workflows/speech-processing-e2e-base.yml
     secrets: inherit
     with:
